@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+
+class Event extends Model
+{
+    protected $fillable = [
+        'title', 'description', 'venue', 'event_date', 'day_type',
+        'availability', 'fine_per_miss', 'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'event_date' => 'date',
+            'fine_per_miss' => 'decimal:2',
+        ];
+    }
+
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(EventSession::class);
+    }
+
+    /** All attendance rows of the event, through its sessions. */
+    public function attendances(): HasManyThrough
+    {
+        return $this->hasManyThrough(Attendance::class, EventSession::class, 'event_id', 'event_session_id');
+    }
+
+    public function penalties(): HasMany
+    {
+        return $this->hasMany(Penalty::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+}
